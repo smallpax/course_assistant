@@ -39,3 +39,36 @@ def get_courses() -> list:
     course name before adding an assignment or a note to a course.
     """
     return _load(COURSES_FILE)
+
+
+def add_course(name: str, lecturer: str, credits: int) -> str:
+    """Add a new course to the course list.
+
+    Use this only when the user explicitly asks to add/register a course
+    and gives its name, lecturer and number of credits.
+    Returns a confirmation message, or an error message if the input is invalid.
+    """
+    if not name.strip() or not lecturer.strip():
+        return "Error: course name and lecturer must not be empty."
+    if credits <= 0:
+        return f"Error: credits must be a positive number, got {credits}."
+
+    courses = _load(COURSES_FILE)
+    courses.append({"name": name.strip(), "lecturer": lecturer.strip(), "credits": credits})
+    _save(COURSES_FILE, courses)
+    return f"Course '{name}' (lecturer: {lecturer}, {credits} credits) was added."
+
+
+def add_note(course_name: str, note: str) -> str:
+    """Save a free-text note about a course (reminder, tip, exam material...).
+
+    Use this when the user asks to remember or write down something about a
+    course that is not an assignment with a due date.
+    """
+    if not note.strip():
+        return "Error: note text must not be empty."
+
+    notes = _load(NOTES_FILE)
+    notes.append({"course": course_name, "note": note.strip(), "date": get_today()})
+    _save(NOTES_FILE, notes)
+    return f"Note saved for course '{course_name}'."
