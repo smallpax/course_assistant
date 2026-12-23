@@ -1,5 +1,6 @@
 import json
 from datetime import date
+from datetime import timedelta
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -72,3 +73,90 @@ def add_note(course_name: str, note: str) -> str:
     notes.append({"course": course_name, "note": note.strip(), "date": get_today()})
     _save(NOTES_FILE, notes)
     return f"Note saved for course '{course_name}'."
+
+def get_assignments(course_name: str) -> list | str:
+    """Return all assignments of one course (title, due date, weight).
+
+    Use this when the user asks what they have to submit in a specific
+    course, or when each assignment's due date or weight is needed.
+    The course name must match exactly, so call get_courses first if unsure.
+    Returns a message if the course has no assignments.
+    """
+
+    assignments = _load(ASSIGNMENTS_FILE)
+    matched_assignments = []
+
+    for assignment in assignments:
+        if(assignment["course"] == course_name):
+            matched_assignments.append(assignment)
+    
+    if not matched_assignments:
+        return f"No assignments found for course '{course_name}'."
+
+    return matched_assignments
+    
+def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
+    """Add a new assignment to a course.
+
+    Use this only when the user explicitly asks to add an assignment and
+    gives its course, title, due date and weight (percent of the grade, 1-100).
+    The due date must be a full date in YYYY-MM-DD format. If the user gave
+    a date without a year, call get_today first to work out the year.
+    Returns a confirmation message, or an error message if the input is invalid.
+    """
+    assignments = _load(ASSIGNMENTS_FILE)
+
+    if weight <= 0 or weight > 100:
+        return "Error: weight must be between 1 and 100."
+        
+    try:
+        due = date.fromisoformat(due_date)
+    except ValueError:
+        return "Error: date must be YYYY-MM-DD"
+
+    for assignment in assignments:
+        if(assignment["course"] == course_name and assignment["title"] == title):
+            return "Error: this course already has an assignment with that title."
+
+    assignments.append({"course": course_name , "title": title, "due": due_date, "weight": weight })
+    _save(ASSIGNMENTS_FILE,assignments)
+    return f"Assignment added: Course:'{course_name}' Title: '{title}' Due date: '{due_date}' Weight: '{weight}'"
+
+def get_upcoming_deadlines(days: int) -> list | str:
+    """Return the assignments due from today up to the given number of days ahead.
+
+    Use this when the user asks what is due soon, such as "this week"
+    (7 days) or "next month" (30 days). Pass the number of days.
+    Returns a message if nothing is due in that range.
+    """
+    assignments = _load(ASSIGNMENTS_FILE)
+    today = date.today()
+    delta = timedelta(days = days)
+    end = today + delta
+    valid_assignments = []
+    for assignment in assignments:
+        due = date.fromisoformat(assignment["due"])
+        if (today <= due <= end):
+            valid_assignments.append(assignment)
+
+    if not valid_assignments:
+        return f"No assignments due in the next {days} days."
+
+    return valid_assignments
+    
+            
+
+
+
+     
+
+if __name__ == "__main__":
+    print(get_assignments("AI-Driven Programming"))
+    print(get_assignments("Basket Weaving"))
+    print(get_upcoming_deadlines(30))   # finds the January 5 assignment
+    print(get_upcoming_deadlines(5))    # your "none" message
+    print(add_assignment("AI-Driven Programming", "Test", "15.1", 10))         # date error
+    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", -5))   # weight error
+    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", 10))
+    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", 10))  # duplicate message
+
