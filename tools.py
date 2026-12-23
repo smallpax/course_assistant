@@ -146,17 +146,5 @@ def get_upcoming_deadlines(days: int) -> list | str:
     
             
 
-
-
-     
-
 if __name__ == "__main__":
-    print(get_assignments("AI-Driven Programming"))
-    print(get_assignments("Basket Weaving"))
-    print(get_upcoming_deadlines(30))   # finds the January 5 assignment
-    print(get_upcoming_deadlines(5))    # your "none" message
-    print(add_assignment("AI-Driven Programming", "Test", "15.1", 10))         # date error
-    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", -5))   # weight error
-    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", 10))
-    print(add_assignment("AI-Driven Programming", "Test", "2027-01-15", 10))  # duplicate message
-
+    pass
