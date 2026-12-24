@@ -2,6 +2,7 @@ import json
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
+from langchain.tools import tool
 
 DATA_DIR = Path(__file__).parent / "data"
 COURSES_FILE = DATA_DIR / "courses.json"
@@ -22,7 +23,7 @@ def _save(path: Path, data: list) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-
+@tool
 def get_today() -> str:
     """Return today's date as YYYY-MM-DD.
 
@@ -32,7 +33,7 @@ def get_today() -> str:
     """
     return date.today().isoformat()
 
-
+@tool
 def get_courses() -> list:
     """Return all courses (name, lecturer, credits).
 
@@ -41,7 +42,7 @@ def get_courses() -> list:
     """
     return _load(COURSES_FILE)
 
-
+@tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Add a new course to the course list.
 
@@ -59,7 +60,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     _save(COURSES_FILE, courses)
     return f"Course '{name}' (lecturer: {lecturer}, {credits} credits) was added."
 
-
+@tool
 def add_note(course_name: str, note: str) -> str:
     """Save a free-text note about a course (reminder, tip, exam material...).
 
@@ -70,10 +71,12 @@ def add_note(course_name: str, note: str) -> str:
         return "Error: note text must not be empty."
 
     notes = _load(NOTES_FILE)
-    notes.append({"course": course_name, "note": note.strip(), "date": get_today()})
+    notes.append({"course": course_name, "note": note.strip(), "date": date.today().isoformat()})
     _save(NOTES_FILE, notes)
     return f"Note saved for course '{course_name}'."
 
+
+@tool
 def get_assignments(course_name: str) -> list | str:
     """Return all assignments of one course (title, due date, weight).
 
@@ -94,7 +97,9 @@ def get_assignments(course_name: str) -> list | str:
         return f"No assignments found for course '{course_name}'."
 
     return matched_assignments
-    
+
+
+@tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Add a new assignment to a course.
 
@@ -122,6 +127,8 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     _save(ASSIGNMENTS_FILE,assignments)
     return f"Assignment added: Course:'{course_name}' Title: '{title}' Due date: '{due_date}' Weight: '{weight}'"
 
+
+@tool
 def get_upcoming_deadlines(days: int) -> list | str:
     """Return the assignments due from today up to the given number of days ahead.
 
@@ -147,18 +154,19 @@ def get_upcoming_deadlines(days: int) -> list | str:
             
 
 if __name__ == "__main__":
+    # After @tool, tools are called with .invoke({...}) instead of f(...)
     # 1. Add a course (only once, so re-running doesn't create duplicates)
     test_course = "Algorithms"
-    if not any(c["name"] == test_course for c in get_courses()):
-        print(add_course(test_course, "Dr. Levi", 4))
+    if not any(c["name"] == test_course for c in get_courses.invoke({})):
+        print(add_course.invoke({"name": test_course, "lecturer": "Dr. Levi", "credits": 4}))
 
     # 2. Read it back
-    print(get_courses())
+    print(get_courses.invoke({}))
 
     # 3. Assignments of a course that doesn't exist
-    print(get_assignments("Basket Weaving"))
+    print(get_assignments.invoke({"course_name": "Basket Weaving"}))
 
     # Extra checks
-    print(get_today())
-    print(get_upcoming_deadlines(30))
-    print(add_course("Bad Course", "Someone", 0))
+    print(get_today.invoke({}))
+    print(get_upcoming_deadlines.invoke({"days": 30}))
+    print(add_course.invoke({"name": "Bad Course", "lecturer": "Someone", "credits": 0}))

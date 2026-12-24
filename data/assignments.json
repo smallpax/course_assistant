@@ -1,4 +1,20 @@
 [
-  {"course": "AI-Driven Programming", "title": "MCP Exercise",
-   "due": "2027-01-05", "weight": 15}
+  {
+    "course": "AI-Driven Programming",
+    "title": "MCP Exercise",
+    "due": "2027-01-05",
+    "weight": 15
+  },
+  {
+    "course": "אתיקה",
+    "title": "תרגיל בית 1",
+    "due": "2027-01-15",
+    "weight": 10
+  },
+  {
+    "course": "מערכות הפעלה",
+    "title": "תרגיל 1",
+    "due": "2027-01-20",
+    "weight": 5
+  }
 ]
