@@ -147,4 +147,18 @@ def get_upcoming_deadlines(days: int) -> list | str:
             
 
 if __name__ == "__main__":
-    pass
+    # 1. Add a course (only once, so re-running doesn't create duplicates)
+    test_course = "Algorithms"
+    if not any(c["name"] == test_course for c in get_courses()):
+        print(add_course(test_course, "Dr. Levi", 4))
+
+    # 2. Read it back
+    print(get_courses())
+
+    # 3. Assignments of a course that doesn't exist
+    print(get_assignments("Basket Weaving"))
+
+    # Extra checks
+    print(get_today())
+    print(get_upcoming_deadlines(30))
+    print(add_course("Bad Course", "Someone", 0))
