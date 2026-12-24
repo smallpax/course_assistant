@@ -79,5 +79,5 @@ def run_with_tools(user_message: str) -> str:
 
 
 if __name__ == "__main__":
-    print(run_with_tools("which courses do i take?"))
-    print(run_with_tools("how many assignments do i have?"))
+    print(run_with_tools("?אילו קורסים אני לומד"))
+    print(run_with_tools("כמה מטלות יש לי בסך הכול, בכל הקורסים?"))
