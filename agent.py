@@ -1,3 +1,4 @@
+import sys
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
@@ -19,7 +20,9 @@ MODEL = "claude-haiku-4-5-20251001"
 SYSTEM_PROMPT = """You are a smart course assistant for a university student.
 You manage their courses, assignments and notes using the available tools.
 Never guess data - use the tools. After every change, tell the user what was saved.
-Answer in the user's language, briefly."""
+Answer in the user's language, briefly.
+Never add a course that already exists.
+Never add an assignment to a course that does not exist."""
 
 llm = ChatAnthropic(model=MODEL)
 
@@ -56,5 +59,8 @@ REQUESTS = [
 ]
 
 if __name__ == "__main__":
-    for request in REQUESTS:
-        ask(request)
+    # python agent.py          -> all 6 requests
+    # python agent.py 4 4 4    -> request 4, three times
+    chosen = [int(n) for n in sys.argv[1:]] or range(1, len(REQUESTS) + 1)
+    for n in chosen:
+        ask(REQUESTS[n - 1])
