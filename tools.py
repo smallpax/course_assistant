@@ -56,6 +56,9 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
         return f"Error: credits must be a positive number, got {credits}."
 
     courses = _load(COURSES_FILE)
+    for course in courses:
+        if course["name"] == name.strip():
+            return f"Error: course '{name}' already exists. Nothing was added."
     courses.append({"name": name.strip(), "lecturer": lecturer.strip(), "credits": credits})
     _save(COURSES_FILE, courses)
     return f"Course '{name}' (lecturer: {lecturer}, {credits} credits) was added."
@@ -110,7 +113,10 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     Returns a confirmation message, or an error message if the input is invalid.
     """
     assignments = _load(ASSIGNMENTS_FILE)
-
+    course_names = [course["name"] for course in _load(COURSES_FILE)]
+    if course_name not in course_names:
+        return (f"Error: course '{course_name}' does not exist. "
+                f"Existing courses: {', '.join(course_names)}. Nothing was added.")
     if weight <= 0 or weight > 100:
         return "Error: weight must be between 1 and 100."
         
