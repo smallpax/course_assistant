@@ -44,7 +44,6 @@ TOOL_FUNCTIONS = {
 
 def run_with_tools(user_message: str) -> str:
     messages = [{"role": "user", "content": user_message}]
-
     rounds = 0
     total_input = 0
 
@@ -57,14 +56,15 @@ def run_with_tools(user_message: str) -> str:
         )
         total_input += response.usage.input_tokens
         rounds += 1
-
         print(f"round {rounds}: stop_reason={response.stop_reason}, input_tokens={response.usage.input_tokens}")
+
         if response.stop_reason != "tool_use":
             print(f"the number of rounds is: {rounds} and the total input is: {total_input}")
             return "".join(block.text for block in response.content if block.type == "text")
 
         messages.append({"role": "assistant", "content": response.content})
         tool_results = []
+
         for block in response.content:
             if block.type == "tool_use":
                 print(f"  -> calling {block.name}({block.input})")    
@@ -74,6 +74,7 @@ def run_with_tools(user_message: str) -> str:
                     "tool_use_id": block.id,
                     "content": json.dumps(result, ensure_ascii=False),
                 })
+                
         messages.append({"role": "user", "content": tool_results})
 
 
