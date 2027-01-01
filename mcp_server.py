@@ -1,5 +1,6 @@
 from mcp.server import MCPServer
 from datetime import date,timedelta
+from pathlib import Path
 import json
 
 
@@ -162,7 +163,6 @@ def get_upcoming_deadlines(days: int) -> list | str:
     return valid_assignments
     
 
-    if __name__ == "__main__":
-        map.run(trunsport = "streamable",host = "localhost",port=8001)
+if __name__ == "__main__":
+    mcp.run(transport = "streamable-http",host = "localhost",port=8001)
 
-        
